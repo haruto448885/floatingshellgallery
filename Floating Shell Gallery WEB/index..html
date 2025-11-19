@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光殻ギャラリー | Floating Shell Gallery</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;700&family=Noto+Serif+JP:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- 基本設定 --- */
+        :root {
+            --text-main: #333;
+            --text-sub: #555;
+            --bg-color: #ffffff; 
+            --font-serif: 'Noto Serif JP', serif;
+            --font-sans: 'Noto Sans JP', sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-sans);
+            color: var(--text-main);
+            background-color: var(--bg-color);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3 {
+            font-family: var(--font-serif);
+            font-weight: 400;
+            letter-spacing: 0.05em;
+            margin: 0;
+        }
+
+        p { margin-bottom: 1.5rem; font-weight: 300; }
+        img { max-width: 100%; height: auto; display: block; }
+        a { text-decoration: none; color: inherit; transition: opacity 0.3s; }
+        a:hover { opacity: 0.7; }
+
+        /* --- レイアウト --- */
+        .container { max-width: 1000px; margin: 0 auto; padding: 0 40px; }
+        
+        section { 
+            padding: 120px 0; 
+            position: relative; 
+        }
+        
+        .section-title {
+            font-size: 2.5rem; margin-bottom: 60px; text-align: center;
+            position: relative; display: inline-block; left: 50%; transform: translateX(-50%);
+        }
+        .section-title::after {
+            content: ''; display: block; width: 60px; height: 1px;
+            background: #ccc; margin: 20px auto 0;
+        }
+
+        /* --- ヘッダー --- */
+        header {
+            position: fixed; top: 0; width: 100%; padding: 20px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(5px);
+            z-index: 100; box-sizing: border-box;
+            opacity: 0; transform: translateY(-20px);
+            transition: all 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            box-shadow: 0 1px 10px rgba(0,0,0,0.05);
+        }
+        header.scrolled {
+            opacity: 1; transform: translateY(0); pointer-events: all;
+        }
+        .logo { font-family: var(--font-serif); font-weight: 600; display: flex; flex-direction: column; line-height: 1.2; }
+        .logo span:first-child { font-size: 1.1rem; letter-spacing: 0.1em; }
+        .logo span:last-child { font-size: 0.75rem; opacity: 0.7; letter-spacing: 0.05em; text-transform: uppercase;}
+        nav ul { display: flex; list-style: none; gap: 30px; margin: 0; padding: 0; }
+        nav a { font-size: 0.9rem; letter-spacing: 0.1em; position: relative; }
+        nav a::after {
+            content: ''; position: absolute; width: 0; height: 1px; bottom: -5px; left: 0;
+            background-color: #333; transition: width 0.3s;
+        }
+        nav a:hover::after { width: 100%; }
+
+        /* --- ヒーローセクション --- */
+        .hero {
+            height: 100vh; display: flex; align-items: center; justify-content: center;
+            text-align: center; position: relative;
+        }
+        .hero-content { z-index: 2; animation: heroFadeIn 2.5s cubic-bezier(0.22, 1, 0.36, 1); }
+        .hero h1 { font-size: 4rem; margin-bottom: 20px; line-height: 1.1; }
+        .hero h1 span {
+            display: block; font-family: var(--font-sans); font-weight: 300;
+            font-size: 1.2rem; margin-top: 15px; letter-spacing: 0.2em; opacity: 0.8;
+        }
+        @keyframes heroFadeIn {
+            from { opacity: 0; transform: translateY(40px); filter: blur(10px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+
+        /* --- Identity --- */
+        .identity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+        .identity-text h3 { font-size: 1.5rem; margin-bottom: 20px; border-left: 3px solid #ccc; padding-left: 15px; }
+
+        /* --- Concept --- */
+        .concept-box {
+            background: #fff;
+            padding: 60px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.03); text-align: center;
+            border: 1px solid #eee;
+        }
+
+        /* --- Visuals & Drawings --- */
+        .image-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; }
+        .image-item {
+            background: #fff; padding: 15px; box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+        .image-item:hover { transform: translateY(-5px); }
+        .image-caption {
+            margin-top: 15px; font-size: 0.85rem; color: #888;
+            text-align: center; font-family: var(--font-serif);
+        }
+        .drawings-grid .image-item { padding: 20px; }
+
+        /* --- Lighting --- */
+        .lighting-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .light-card {
+            background: #fff; padding: 40px; border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            border: 1px solid #f0f0f0;
+        }
+        .light-orb-preview {
+            width: 100px; height: 100px; border-radius: 50%;
+            margin-bottom: 30px; position: relative;
+        }
+        .preview-4000k {
+            background: radial-gradient(circle at 30% 30%, #ffffff, #d4eafc); 
+            box-shadow: 0 0 20px rgba(212, 234, 252, 0.5);
+            animation: breathe 4s infinite ease-in-out;
+        }
+        .preview-2700k {
+            background: radial-gradient(circle at 30% 30%, #fffaf0, #ffdec8);
+            box-shadow: 0 0 20px rgba(255, 222, 200, 0.5);
+            animation: breathe 4s infinite ease-in-out;
+        }
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .kelvin-label { font-family: var(--font-sans); font-weight: 700; font-size: 1.2rem; margin-bottom: 5px; }
+        .light-tag {
+            display: inline-block; font-size: 0.8rem; padding: 4px 12px;
+            border: 1px solid #ddd; border-radius: 20px; margin-bottom: 15px; color: #666;
+        }
+
+        /* --- Plan --- */
+        .floor-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .floor-item {
+            background: #fff; padding: 30px; border: 1px solid rgba(0,0,0,0.05); transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+        }
+        .floor-item:hover { box-shadow: 0 10px 30px rgba(0,0,0,0.05); transform: translateY(-5px); }
+        .floor-item h4 { font-family: var(--font-serif); margin-bottom: 10px; font-size: 1.2rem; }
+        .area-badge { font-size: 0.8rem; background: #eee; padding: 3px 8px; border-radius: 4px; margin-left: 10px; }
+
+        /* --- Footer --- */
+        footer { text-align: center; padding: 80px 0; font-size: 0.8rem; color: #888; border-top: 1px solid rgba(0,0,0,0.05); background: #fff; }
+
+        /* --- Loading --- */
+        .loading-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #fff; z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+            transition: opacity 1.2s ease-out, visibility 1.2s ease-out;
+        }
+        .loading-overlay.fade-out { opacity: 0; visibility: hidden; }
+        .loading-logo { text-align: center; animation: logoReveal 1.5s ease-out forwards; }
+        .loading-logo h1 { font-size: 2.5rem; margin-bottom: 10px; letter-spacing: 0.1em;}
+        .loading-line { width: 0; height: 1px; background: #333; margin: 0 auto; animation: lineGrow 1s ease-out 0.5s forwards; }
+        @keyframes logoReveal { from{opacity:0; transform:scale(0.9);} to { opacity: 1; transform: scale(1); } }
+        @keyframes lineGrow { to { width: 100px; } }
+
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .identity-grid, .lighting-grid { grid-template-columns: 1fr; }
+            .container { padding: 0 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-logo">
+            <h1>光殻ギャラリー</h1>
+            <div class="loading-line"></div>
+            <p style="margin-top:15px; letter-spacing: 0.2em; font-size: 0.9rem;">Floating Shell Gallery</p>
+        </div>
+    </div>
+
+    <header id="mainHeader">
+        <div class="logo">
+            <span>光殻ギャラリー</span>
+            <span>Floating Shell Gallery</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#identity">Identity</a></li>
+                <li><a href="#visuals">Visuals</a></li>
+                <li><a href="#lighting">Light</a></li>
+                <li><a href="#plan">Plan</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container">
+            <div class="hero-content">
+                <h1>光殻ギャラリー<span>Floating Shell Gallery</span></h1>
+                <p>上水公園と街をつなぐ、光を包むコンクリートの殻。</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="identity">
+        <div class="container">
+            <h2 class="section-title">Identity</h2>
+            <div class="identity-grid">
+                <div class="identity-text">
+                    <h3>光 - Light</h3>
+                    <p>
+                        「素敵な光空間」という課題への回答。直射日光、木漏れ日、そして反射光。
+                        天候や時間によって刻々と変化する光を内部に取り込み、作品と鑑賞者を包み込む主役としての光を表現しています。
+                    </p>
+                </div>
+                <div class="identity-text">
+                    <h3>殻 - Shell</h3>
+                    <p>
+                        喧騒のある「たかの街道」と、静寂な「上水公園」の境界に浮かぶ構造体。
+                        RCの曲面屋根は、都市のノイズから内部を守る硬質な「殻」でありながら、
+                        公園へと人々を導く柔らかな有機的フォルムを兼ね備えています。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="concept">
+        <div class="container">
+            <div class="concept-box">
+                <h2 class="section-title" style="margin-bottom: 40px;">Concept</h2>
+                <p style="font-size: 1.1rem; line-height: 2;">
+                    敷地は武蔵野美術大学に程近い、上水公園の西側。<br>
+                    私たちはここに、大学と地域社会をつなぐ「公園のようなギャラリー」を提案します。
+                </p>
+                <p style="margin-top: 30px;">
+                    たかの街道を行き交う人々や通学路を使う子供たちが、<br>
+                    自然と足を踏み入れ、公園へと通り抜けられる配置計画。<br>
+                    コンクリートの安定感とガラスの透明性が共存するこの場所は、<br>
+                    都市の風景を変える新しいランドマークとなります。
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="visuals">
+        <div class="container">
+            <h2 class="section-title">Visuals</h2>
+            <div class="image-grid">
+                <div class="image-item">
+                    <img src="12.png" alt="内観パース">
+                    <div class="image-caption">Interior - 光の殻に包まれる展示空間</div>
+                </div>
+                <div class="image-item">
+                    <img src="11.png" alt="外観パース 公園側">
+                    <div class="image-caption">Exterior - 公園側から望む柔らかな表情</div>
+                </div>
+                <div class="image-item">
+                    <img src="10.png" alt="外観パース 街道側">
+                    <div class="image-caption">Exterior - たかの街道から見た空間</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="lighting">
+        <div class="container">
+            <h2 class="section-title">Lighting Experience</h2>
+            <div class="lighting-grid">
+                <div class="light-card">
+                    <div class="light-orb-preview preview-4000k"></div>
+                    <div class="kelvin-label">自然光 + 4000K</div>
+                    <span class="light-tag">Daytime / Cool & Sharp</span>
+                    <h3>現代的で透き通る静寂</h3>
+                    <p style="font-size: 0.9rem; margin-top: 15px;">
+                        自然光にごく淡く青みがかった4000K前後の光が重なり合い、現代的で透き通るような空間を演出。
+                        青みがかったシャープな光が、コンクリートの質感を美しく引き立てます。
+                    </p>
+                </div>
+                <div class="light-card">
+                    <div class="light-orb-preview preview-2700k"></div>
+                    <div class="kelvin-label">2700K - 3000K</div>
+                    <span class="light-tag">Nighttime / Warm & Intimate</span>
+                    <h3>公園に浮かぶ行灯</h3>
+                    <p style="font-size: 0.9rem; margin-top: 15px;">
+                        日没後は2700Kから3000Kの柔らかな暖色LEDへ変化。
+                        温かみのある光が曲面屋根の内側に反射し、建物全体が柔らかな「光の殻」となって街を照らします。
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="plan">
+        <div class="container">
+            <h2 class="section-title">Plan & Function</h2>
+            <p style="text-align: center; margin-bottom: 40px; font-weight: 400;">
+                **総床面積 300㎡** (展示室 250㎡ + 公共トイレ 50㎡)<br>
+                地域に開かれた回遊性のある平屋計画
+            </p>
+            <div class="floor-list">
+                <div class="floor-item">
+                    <h4>展示室 B <span class="area-badge">150㎡</span></h4>
+                    <p>多様な立体・壁面作品に対応するメイン展示室。展示台7台を配置し、スポットとウォールウォッシャーで細やかにライティングされます。</p>
+                </div>
+                <div class="floor-item">
+                    <h4>展示室 A + 休憩エリア <span class="area-badge">80㎡</span></h4>
+                    <p>展示台2台を配置。鑑賞の合間にゆったりと休めるベンチスペースを兼ねた、光に満ちた空間です。</p>
+                </div>
+                <div class="floor-item">
+                    <h4>公共トイレ <span class="area-badge">50㎡</span></h4>
+                    <p>車椅子対応トイレを含む。公園利用者にも開放された、展示動線から緩やかに分離された配置です。</p>
+                </div>
+                <div class="floor-item">
+                    <h4>倉庫 <span class="area-badge">20㎡</span></h4>
+                    <p>展示室Bの奥に配置された、作品や備品を保管するためのスペースです。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="drawings">
+        <div class="container">
+            <h2 class="section-title">Drawings</h2>
+            <div class="image-grid drawings-grid">
+                <div class="image-item" style="grid-column: 1 / -1; padding: 30px;">
+                    <img src="光殻ギャラリー図面　立面図断面図配置図兼1F平面図.pdf" alt="配置図 1F平面図 断面図 立面図"> 
+                    <div class="image-caption">西側立面図 / A-A'断面図 / 配置図兼1F平面図 (S=1:100)</div>
+                    <p style="margin-top: 10px; font-size: 0.8rem; color: #aaa;"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>Musashino Art University | Design Plan I-1 Project</p>
+            <p style="font-family: var(--font-serif); margin-top: 10px;">Designed by HUANG YUPO</p>
+            <p style="margin-top: 20px; font-size: 0.7rem; opacity: 0.6;">&copy; 2025 Floating Shell Gallery.</p>
+        </div>
+    </footer>
+
+    <script>
+        // ローディング処理
+        window.addEventListener('load', () => {
+            const overlay = document.getElementById('loadingOverlay');
+            setTimeout(() => {
+                overlay.classList.add('fade-out');
+                document.body.style.overflowY = 'auto';
+            }, 2000);
+            
+            // init3DModel(); // 3Dモデルの初期化処理を呼び出さない
+        });
+
+        // スクロールでヘッダーを表示する処理
+        const header = document.getElementById('mainHeader');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                header.classList.add('scrolled');
+            } else {
+                header.classList.remove('scrolled');
+            }
+        });
+
+        // スムーススクロール
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                document.querySelector(this.getAttribute('href')).scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        
+    </script>
+</body>
+</html>
